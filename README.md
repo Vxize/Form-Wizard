@@ -9,6 +9,7 @@ hidden class, a loading state, and button labels.
 
 - [form-wizard.js](form-wizard.js) — the reusable library (copy this into any project)
 - [index.html](index.html) — a demo registration wizard built on the library
+- CDN: `<script src="https://cdn.jsdelivr.net/gh/Vxize/Form-Wizard/form-wizard.min.js"></script>`
 
 ## Quick Start
 
