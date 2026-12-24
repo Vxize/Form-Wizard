@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Extendable Multi-Step Form</title>
+  <script src="//cdn.jsdelivr.net/npm/@twind/cdn@1.0.8/cdn.global.min.js"></script>
+  <script>twind.install({ hash: false });</script>
+  <!-- Reusable multi-step form wizard engine (see README.md) -->
+  <script src="form-wizard.js"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+  <div class="bg-white rounded-xl shadow-lg w-full max-w-lg overflow-hidden">
+    <div class="bg-blue-600 p-6">
+      <h2 class="text-2xl font-bold text-white mb-2">Registration Wizard</h2>
+      <p class="hidden text-blue-200 text-sm">Step <span id="current-step-display">1</span> of <span
+          id="total-steps-display">4</span></p>
+      <div class="hidden w-full bg-blue-800 h-2 rounded-full mt-4">
+        <div id="progress-bar" class="bg-blue-300 h-2 rounded-full transition-all duration-300" style="width: 25%">
+        </div>
+      </div>
+    </div>
+
+    <form id="form" class="p-8" onsubmit="event.preventDefault();">
+      <div id="step-1" class="step-content">
+        <h3 class="text-xl font-semibold text-gray-800 mb-4">Let's get started</h3>
+        <label class="block text-gray-700 text-sm font-bold mb-2" for="email">
+          Email Address
+        </label>
+        <input
+          class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline focus:border-blue-500 transition"
+          id="email" name="email" type="email" placeholder="you@example.com">
+        <p class="text-gray-500 text-xs mt-2">We will validate the format of this email.</p>
+        <div class="mt-4">
+          <label class="inline-flex items-center">
+            <input type="checkbox" id="skip-confirmation" class="form-checkbox h-5 w-5 text-blue-600">
+            <span class="ml-2 text-gray-700">Skip the "Confirm Details" step?</span>
+          </label>
+        </div>
+      </div>
+
+      <div id="step-2" class="step-content hidden">
+        <h3 class="text-xl font-semibold text-gray-800 mb-4">Confirm Details</h3>
+        <p class="mb-4 text-gray-600">Please re-enter your email to confirm.</p>
+
+        <label class="block text-gray-700 text-sm font-bold mb-2" for="email-confirm">
+          Confirm Email
+        </label>
+        <input
+          class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline focus:border-blue-500 transition"
+          id="email-confirm" type="email" placeholder="you@example.com">
+
+        <div class="mt-4 p-3 bg-blue-50 text-blue-700 text-sm rounded border border-blue-200">
+          <strong>Note:</strong> Clicking Next here simulates an API call to check if the email is already taken. Try
+          entering <b>taken@test.com</b> to see the error.
+        </div>
+      </div>
+
+      <div id="step-3" class="step-content hidden">
+        <h3 class="text-xl font-semibold text-gray-800 mb-4">Additional Info</h3>
+        <p class="mb-4 text-gray-600">We fetched some roles from a "server" for you.</p>
+
+        <label class="block text-gray-700 text-sm font-bold mb-2" for="role-select">
+          Select your Role
+        </label>
+        <select id="role-select" name="role"
+          class="block appearance-none w-full bg-white border border-gray-400 hover:border-gray-500 px-4 py-2 pr-8 rounded shadow leading-tight focus:outline-none focus:shadow-outline">
+          <option value="">Select a role...</option>
+        </select>
+      </div>
+
+      <div id="step-4" class="step-content hidden">
+        <h3 class="text-xl font-semibold text-gray-800 mb-4">Review</h3>
+        <div class="bg-gray-50 p-4 rounded border">
+          <p><strong>Email:</strong> <span id="summary-email">-</span></p>
+          <p><strong>Role:</strong> <span id="summary-role">-</span></p>
+        </div>
+        <p class="mt-4 text-gray-600 text-sm">Ready to create your account?</p>
+      </div>
+
+      <div id="error-message" class="hidden my-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded text-sm"></div>
+
+      <div class="flex justify-between items-center mt-8 pt-4 border-t border-gray-200">
+        <button type="button" id="btn-prev"
+          class="hidden px-8 py-3 rounded bg-gray-300 text-gray-600 hover:text-gray-900 font-semibold focus:outline-none">
+          🡄 <span id="btn-prev-text">Previous</span>
+        </button>
+
+        <div class="flex-grow"></div>
+        <button type="button" id="btn-next"
+          class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded focus:outline-none focus:shadow-outline transition duration-150 flex items-center">
+          <span id="btn-next-text" class="mr-2">Start</span> 🡆
+          <svg id="btn-spinner" class="animate-spin ml-2 h-4 w-4 text-white hidden" xmlns="http://www.w3.org/2000/svg"
+            fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+            </path>
+          </svg>
+        </button>
+      </div>
+    </form>
+    <div id="success-view" class="hidden p-8 text-center">
+      <div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-green-100 mb-6">
+        <svg class="h-8 w-8 text-green-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+        </svg>
+      </div>
+      <h2 class="text-2xl font-bold text-green-700 mb-2">Registration Successful!</h2>
+      <p class="text-green-700 bg-green-100 border border-green-400 p-3 my-6 rounded">Your account has been created. We
+        have sent a confirmation email to <span id="success-email" class="font-bold"></span>.</p>
+      <button onclick="location.reload()"
+        class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded focus:outline-none focus:shadow-outline transition duration-150">
+        Start Over
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ==========================================================
+     * PROJECT CONFIGURATION for the registration wizard.
+     *
+     * The generic multi-step engine lives in form-wizard.js
+     * (globals: `FormWizard` + `wizardDom` DOM helpers).
+     * Everything below is specific to THIS form.
+     * ==========================================================
+     */
+
+    // Convenience aliases for the DOM helpers provided by form-wizard.js
+    // (IDs only — pass `false` as 2nd arg to $ to use a CSS selector instead).
+    const { $, $$, value, checked, disable, enable, addClass, removeClass, hide, show, content } = wizardDom;
+
+    // Helper for simulating network latency
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+    // 2. Step Configuration
+    // This array defines the behavior for every step. 
+    // To extend the form, add a new object here and a corresponding div in HTML.
+    const stepsConfig = [
+      {
+        id: 'step-1',
+        // Logic to run when clicking Next on this step
+        validate: async () => {
+          const email = value('email');
+          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+          if (!email) return "Email is required.";
+          if (!emailRegex.test(email)) return "Please enter a valid email address.";
+
+          return false; // No error
+        }
+      },
+      {
+        id: 'step-2',
+        shouldSkip: () => {
+          return checked('skip-confirmation');
+        },
+        validate: async () => {
+          const email = value('email');
+          const confirm = value('email-confirm');
+
+          // Sync check
+          if (email !== confirm) return "Email addresses do not match.";
+
+          // Async check (Simulate API call)
+          // We assume 'taken@test.com' is already in the database
+          await sleep(1500); // Fake network delay
+
+          if (email === 'taken@test.com') {
+            return "This email is already registered in our system.";
+          }
+
+          return false;
+        }
+      },
+      {
+        id: 'step-3',
+        // Optional: Run this when the step is loaded (become visible)
+        onLoad: async () => {
+          const select = $('role-select');
+          // Only load if empty (prevent reloading on back/next)
+          if (select.options.length <= 1) {
+            // Simulate fetching options from API
+            const mockRoles = ['Developer', 'Designer', 'Product Manager', 'Data Scientist'];
+            mockRoles.forEach(role => {
+              const opt = document.createElement('option');
+              opt.value = role;
+              opt.textContent = role;
+              select.appendChild(opt);
+            });
+          }
+        },
+        validate: async () => {
+          const role = value('role-select');
+          if (!role) return "Please select a role.";
+          return false;
+        }
+      },
+      {
+        id: 'step-4',
+        onLoad: async () => {
+          // Populate summary
+          content('summary-email', value('email'));
+          content('summary-role', value('role-select'));
+        }
+      }
+    ];
+
+    // Instantiate the wizard. Defaults match this page's markup, so no
+    // selector overrides are needed. See README.md for all options.
+    const wizard = new FormWizard({
+      form: 'form',
+      steps: stepsConfig,
+
+      // Development helper: the current step is mirrored into the URL hash
+      // (e.g. index.html#formWizardStep=2), so refreshing the page keeps you
+      // on the same step instead of resetting to step 1.
+      // Remove or set to `false` for production.
+      persist: 'hash',
+
+      // Runs after the final step validates successfully.
+      // Throwing here shows the generic error; for a custom message,
+      // call wizard.showError(msg) inside a catch instead.
+      onSubmit: async (data) => {
+        console.log("Submitting Data:", data);
+
+        try {
+          // In a real app, you would use:
+          // await fetch('/api/register', {
+          //     method: 'POST',
+          //     headers: { 'Content-Type': 'application/json' },
+          //     body: JSON.stringify(data)
+          // });
+
+          await sleep(1000); // Simulate network request time
+
+          // Populate email in success message
+          content('success-email', data.email);
+
+          // Hide the Form and Header
+          hide('form');
+
+          // Show the Success View
+          show('success-view');
+        } catch (error) {
+          wizard.showError("Submission failed. Please try again.");
+        }
+      }
+    });
+  </script>
+</body>
+
+</html>
